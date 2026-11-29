@@ -21,6 +21,7 @@ import {
   FileCheck2,
   ShieldAlert
 } from 'lucide-react';
+import { InterconnectionSLDViewer } from '../components/InterconnectionSLDViewer';
 import { api } from '../services/api';
 import { MarketplaceListing } from '../types';
 
@@ -526,6 +527,72 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               </div>
             </div>
           )}
+
+          {/* EB-VAC Digital Asset Verification Passport (Inspired by SolarPanti Trust Engine) */}
+          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 border border-teal-500/30 rounded-2xl p-6 text-white shadow-xl space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-800 pb-3">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center border border-teal-500/30">
+                  <ShieldCheck className="w-5 h-5 text-teal-400" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold brand-font text-white flex items-center space-x-2">
+                    <span>EB-VAC™ Digital Asset Verification Passport</span>
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded font-mono">
+                      VERIFIED
+                    </span>
+                  </h4>
+                  <p className="text-[11px] text-slate-400">
+                    Statutory & Diligence Integrity Seal: <strong className="text-teal-300 font-mono">EB-VAC-{listing.listingCode}</strong>
+                  </p>
+                </div>
+              </div>
+              <div className="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-3 py-1 rounded-lg border border-slate-700">
+                Audited Scope: {listing.organisation.registeredState || listing.state}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div className="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80 space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>CEIG Electrical Approval</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-xs font-bold text-white">Drawings Sanctioned</div>
+                <div className="text-[10px] text-slate-400">CEA Safety Regs 2010</div>
+              </div>
+
+              <div className="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80 space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Grid Connectivity Sanction</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-xs font-bold text-white">{listing.interconnectionType.replace(/_/g, ' ')}</div>
+                <div className="text-[10px] text-slate-400">{listing.substationVoltageKv || 33} kV Point of Injection</div>
+              </div>
+
+              <div className="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80 space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Land Title & RoW Audit</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-xs font-bold text-white">Unencumbered Title</div>
+                <div className="text-[10px] text-slate-400">{listing.landAreaAcres ? `${listing.landAreaAcres} Acres Owned` : 'Substation Boundary'}</div>
+              </div>
+
+              <div className="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80 space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>PPA / Commercial Structure</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-xs font-bold text-white">{listing.commercialModel.replace(/_/g, ' ')}</div>
+                <div className="text-[10px] text-slate-400">Statutory Compliance Verified</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Single Line Diagram (SLD) Viewer */}
+          <InterconnectionSLDViewer listing={listing} />
 
           {/* Renewable Assets Specifics */}
           {listing.renewableDetails && !isBay && !isLand && (

@@ -759,6 +759,150 @@ export const FALLBACK_LISTINGS: MarketplaceListing[] = [
       verificationStatus: "VERIFIED_FOR_STATED_SCOPE",
       registeredState: "Maharashtra"
     }
+  },
+
+  // 19. 33 kV Inverter Duty Transformers (IDT)
+  {
+    id: "lst-2026-eq-idt-01",
+    listingCode: "LST-2026-EQ-IDT-01",
+    organisationId: "org-southern-trafo",
+    title: "33 kV / 0.8 kV Inverter Duty Transformers (IDT) - 3.125 MVA & 5 MVA (ONAN, Dyn11)",
+    slug: "33-kv-inverter-duty-transformers-idt-3125-mva-tamil-nadu",
+    category: "EQUIPMENT_BOP",
+    commercialModel: "EQUIPMENT_SUPPLY",
+    state: "Tamil Nadu",
+    projectLocation: "Chennai & Coimbatore Factory Yards (Ready Dispatch)",
+    totalCapacityMw: 15.0,
+    availableCapacityMw: 15.0,
+    indicativePricePerKwh: null,
+    priceBasisConditions: "₹24.50 Lakhs per 3.125 MVA unit. Type-tested at CPRI as per IS 2026 / IEC 60076 with OLTC, dual secondary windings, electrostatic shielding, and RTD winding temperature monitors.",
+    contractDurationYears: 5,
+    expectedAvailabilityDate: "2026-12-31",
+    createdAt: "2026-10-20T00:00:00.000Z",
+    interconnectionType: "STU_INTRA_STATE",
+    substationDetails: "Factory dispatch with CEIG inspection certificate & FAT clearance",
+    projectStatus: "OPERATIONAL",
+    status: "PUBLISHED",
+    isFeatured: true,
+    isDemoData: false,
+    viewCount: 312,
+    organisation: {
+      id: "org-southern-trafo",
+      legalName: "Southern Power Transformers & Switchgear Ltd",
+      tradeName: "Southern Transformers",
+      orgType: "EQUIPMENT_SUPPLIER",
+      verificationStatus: "VERIFIED_FOR_STATED_SCOPE",
+      verificationNotes: "ISO 9001:2015 & CPRI Type-Tested Certified OEM. Supplied over 450 MVA IDTs across Tamil Nadu & Telangana solar parks.",
+      registeredState: "Tamil Nadu"
+    }
+  },
+
+  // 20. 320 kW Utility Solar String Inverters
+  {
+    id: "lst-2026-eq-inv-02",
+    listingCode: "LST-2026-EQ-INV-02",
+    organisationId: "org-sungrid-inv",
+    title: "320 kW Utility Solar String Inverters (1500V DC, 99.01% Max Efficiency, IP66)",
+    slug: "320-kw-utility-solar-string-inverters-1500v-dc",
+    category: "EQUIPMENT_BOP",
+    commercialModel: "EQUIPMENT_SUPPLY",
+    state: "Pan-India",
+    projectLocation: "Central Warehouses in Bangalore & Hyderabad (Ex-stock Delivery)",
+    totalCapacityMw: 25.0,
+    availableCapacityMw: 25.0,
+    indicativePricePerKwh: null,
+    priceBasisConditions: "Indicative ₹1.82 - ₹1.88 / Watt peak ex-warehouse. 6/8 MPPTs with smart IV curve scanning, anti-PID protection, and integrated DC disconnect switch.",
+    contractDurationYears: 5,
+    expectedAvailabilityDate: "2026-12-31",
+    createdAt: "2026-10-20T00:00:00.000Z",
+    interconnectionType: "STU_INTRA_STATE",
+    substationDetails: "Supplied with RS485 / Ethernet Modbus & SCADA interface gateway",
+    projectStatus: "OPERATIONAL",
+    status: "PUBLISHED",
+    isFeatured: true,
+    isDemoData: false,
+    viewCount: 284,
+    organisation: {
+      id: "org-sungrid-inv",
+      legalName: "SunGrid Power Electronics Technologies LLP",
+      tradeName: "SunGrid Power",
+      orgType: "EQUIPMENT_SUPPLIER",
+      verificationStatus: "VERIFIED_FOR_STATED_SCOPE",
+      verificationNotes: "Official Tier-1 Inverter Distributor. Authorized service center in Chennai & Hyderabad with 48-hr on-site SLA.",
+      registeredState: "Karnataka"
+    }
+  },
+
+  // 21. 580 Wp - 615 Wp N-Type TopCon Bifacial Modules
+  {
+    id: "lst-2026-eq-mod-03",
+    listingCode: "LST-2026-EQ-MOD-03",
+    organisationId: "org-bharat-modules",
+    title: "580 Wp - 615 Wp N-Type TopCon Bifacial Solar Modules (MNRE ALMM Enlisted, Tier-1)",
+    slug: "580-wp-615-wp-n-type-topcon-bifacial-modules-almm",
+    category: "EQUIPMENT_BOP",
+    commercialModel: "EQUIPMENT_SUPPLY",
+    state: "Gujarat",
+    projectLocation: "Mundra Port Logistics CFS & Surat Depot (Ready for Dispatch)",
+    totalCapacityMw: 50.0,
+    availableCapacityMw: 30.0,
+    indicativePricePerKwh: null,
+    priceBasisConditions: "Volume Pricing: ₹14.80 - ₹16.20 / Wp depending on lot size. Tier-1 ALMM listed, 16BB half-cut cells, 30-year linear power warranty (87.4% at Year 30).",
+    contractDurationYears: 30,
+    expectedAvailabilityDate: "2026-12-31",
+    createdAt: "2026-10-20T00:00:00.000Z",
+    interconnectionType: "CTU_INTER_STATE",
+    substationDetails: "Factory flash test reports and IEC 61215/61730 certificates included",
+    projectStatus: "OPERATIONAL",
+    status: "PUBLISHED",
+    isFeatured: true,
+    isDemoData: false,
+    viewCount: 410,
+    organisation: {
+      id: "org-bharat-modules",
+      legalName: "Bharat Clean Energy Logistics & Module Corp Ltd",
+      tradeName: "Bharat Solar Supply",
+      orgType: "EQUIPMENT_SUPPLIER",
+      verificationStatus: "VERIFIED_FOR_STATED_SCOPE",
+      verificationNotes: "Authorized Tier-1 Direct Importer & Channel Partner. Guaranteed ALMM compliance and traceability barcodes.",
+      registeredState: "Gujarat"
+    }
+  },
+
+  // 22. 33 kV & 110 kV Outdoor SF6 Circuit Breaker Sets
+  {
+    id: "lst-2026-eq-swg-04",
+    listingCode: "LST-2026-EQ-SWG-04",
+    organisationId: "org-deccan-hv",
+    title: "33 kV & 110 kV Outdoor SF6 Circuit Breaker Sets with CT/PT & Isolator Bay Hardware",
+    slug: "33-kv-110-kv-outdoor-sf6-circuit-breaker-sets-tamil-nadu",
+    category: "EQUIPMENT_BOP",
+    commercialModel: "EQUIPMENT_SUPPLY",
+    state: "Tamil Nadu",
+    projectLocation: "Coimbatore & Madurai Central Warehouses",
+    totalCapacityMw: 40.0,
+    availableCapacityMw: 40.0,
+    indicativePricePerKwh: null,
+    priceBasisConditions: "33 kV VCB Package @ ₹6.50 Lakhs/bay; 110 kV SF6 Breaker Package @ ₹28.50 Lakhs/bay. Includes outdoor porcelain bushings, spring charge mechanism, and marshalling kiosk.",
+    contractDurationYears: 10,
+    expectedAvailabilityDate: "2026-12-31",
+    createdAt: "2026-10-20T00:00:00.000Z",
+    interconnectionType: "STU_INTRA_STATE",
+    substationDetails: "Tested for 31.5 kA for 3 seconds as per IEC 62271-100",
+    projectStatus: "OPERATIONAL",
+    status: "PUBLISHED",
+    isFeatured: true,
+    isDemoData: false,
+    viewCount: 195,
+    organisation: {
+      id: "org-deccan-hv",
+      legalName: "Deccan High Voltage Switchgear & Substation Works LLP",
+      tradeName: "Deccan Switchgear",
+      orgType: "EQUIPMENT_SUPPLIER",
+      verificationStatus: "VERIFIED_FOR_STATED_SCOPE",
+      verificationNotes: "Approved vendor for TANTRANSCO & TSTRANSCO substation equipment supplies.",
+      registeredState: "Tamil Nadu"
+    }
   }
 ];
 

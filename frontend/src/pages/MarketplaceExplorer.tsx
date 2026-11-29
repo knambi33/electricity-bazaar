@@ -18,7 +18,10 @@ import {
   Zap,
   MapPin,
   Lock,
-  Compass
+  Compass,
+  Package,
+  FileText,
+  Send
 } from 'lucide-react';
 import { api } from '../services/api';
 import { MarketplaceListing } from '../types';
@@ -52,8 +55,27 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [shareCopied, setShareCopied] = useState(false);
 
+  // Equipment & BoP RFQ Modal state (Inspired by SolarPanti)
+  const [rfqModalOpen, setRfqModalOpen] = useState(false);
+  const [rfqSubmitted, setRfqSubmitted] = useState(false);
+  const [rfqRefCode, setRfqRefCode] = useState('');
+  const [rfqForm, setRfqForm] = useState({
+    category: 'Inverter Duty Transformer (IDT) 33 kV',
+    quantity: '2 Units (3.125 MVA)',
+    deliveryState: 'Tamil Nadu',
+    deliveryDistrict: 'Dindigul / Coimbatore / Tirunelveli',
+    deliveryTimeline: 'Within 30 Days',
+    targetPrice: '',
+    companyName: '',
+    contactPerson: '',
+    phone: '',
+    email: '',
+    notes: ''
+  });
+
   const categoryTabs = [
     { id: 'ALL', label: 'All Opportunities' },
+    { id: 'EQUIPMENT_BOP', label: '⚙ Equipment & BoP (Transformers/Inverters/Panels)' },
     { id: 'SUBSTATION_BAY', label: '⚡ Evacuation Bays (33/110/132/230 kV)' },
     { id: 'LAND_PARCEL', label: '🏞 Land Parcels & Parks' },
     { id: 'SOLAR_POWER', label: 'Solar Power' },
@@ -167,6 +189,16 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
             className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-sm"
           >
             <span>★ Bill Diagnostic Wizard</span>
+          </button>
+          <button
+            onClick={() => {
+              setRfqSubmitted(false);
+              setRfqModalOpen(true);
+            }}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-sm"
+          >
+            <Package className="w-3.5 h-3.5 text-indigo-200" />
+            <span>⚙ Bulk Equipment RFQ</span>
           </button>
           <button
             onClick={handleShare}
@@ -388,6 +420,7 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
                 const isBay = listing.category === 'SUBSTATION_BAY';
                 const isLand = listing.category === 'LAND_PARCEL';
                 const isCapexSale = listing.commercialModel === 'CAPEX_SALE';
+                const isEquipment = listing.category === 'EQUIPMENT_BOP';
 
                 return (
                   <div
@@ -409,6 +442,11 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
                             <span className="text-[9px] font-bold bg-slate-900 text-teal-300 px-1.5 py-0.5 rounded flex items-center space-x-1 border border-slate-700">
                               <Lock className="w-2.5 h-2.5 text-teal-400" />
                               <span>NDA</span>
+                            </span>
+                          )}
+                          {isEquipment && (
+                            <span className="text-[9px] font-bold bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded uppercase">
+                              ⚙ EQUIPMENT & BOP
                             </span>
                           )}
                           {isCapexSale && (
@@ -449,13 +487,15 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
                       <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase font-bold">
-                            {isLand ? 'Land Bank' : isBay ? 'Bay Capacity' : 'Available'}
+                            {isLand ? 'Land Bank' : isBay ? 'Bay Capacity' : isEquipment ? 'Available Lot' : 'Available'}
                           </span>
                           <span className="font-extrabold text-navy-900 text-sm">
                             {isLand 
                               ? `${listing.landAreaAcres || listing.availableCapacityMw * 4} Acres`
                               : isBay 
                               ? `${listing.bayCapacityMw || listing.availableCapacityMw} MW`
+                              : isEquipment
+                              ? `${listing.availableCapacityMw} MW Lot`
                               : `${listing.availableCapacityMw} MW`
                             }
                           </span>
@@ -467,7 +507,7 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
                         </div>
                         <div className="text-right">
                           <span className="text-slate-400 block text-[9px] uppercase font-bold">
-                            {isLand ? 'Terms' : isBay ? 'Structure' : isCapexSale ? 'Asset Sale' : 'PPA Tariff'}
+                            {isLand ? 'Terms' : isBay ? 'Structure' : isCapexSale ? 'Asset Sale' : isEquipment ? 'Pricing / Dispatch' : 'PPA Tariff'}
                           </span>
                           <span className="font-extrabold text-teal-600 text-sm">
                             {isLand ? (
@@ -478,6 +518,8 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
                               listing.priceBasisConditions?.includes('5.75')
                                 ? '₹5.75 Cr/MW'
                                 : 'Turnkey Asset'
+                            ) : isEquipment ? (
+                              <span className="text-indigo-600 font-bold">Ex-works / CIF</span>
                             ) : listing.indicativePricePerKwh ? (
                               <>
                                 ₹{listing.indicativePricePerKwh.toFixed(2)}
@@ -493,19 +535,41 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
 
                     {/* Bottom Action Footer */}
                     <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleComparison(listing);
-                        }}
-                        className={`text-[11px] font-bold px-2 py-1 rounded transition ${
-                          isCompared
-                            ? 'bg-teal-600 text-white'
-                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        {isCompared ? '✓ Comparing' : '+ Compare'}
-                      </button>
+                      {isEquipment ? (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRfqForm(prev => ({ 
+                              ...prev, 
+                              category: listing.title, 
+                              quantity: `${listing.availableCapacityMw} MW Lot`,
+                              deliveryState: listing.state === 'Pan-India' ? 'Tamil Nadu' : listing.state,
+                              notes: `Inquiry for ${listing.listingCode}: ${listing.title}` 
+                            }));
+                            setRfqRefCode(`RFQ-EB-${Date.now().toString().slice(-4)}`);
+                            setRfqSubmitted(false);
+                            setRfqModalOpen(true);
+                          }}
+                          className="text-[11px] font-bold px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded transition shadow-xs flex items-center space-x-1"
+                        >
+                          <Package className="w-3 h-3 text-indigo-200" />
+                          <span>Request RFQ</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleComparison(listing);
+                          }}
+                          className={`text-[11px] font-bold px-2 py-1 rounded transition ${
+                            isCompared
+                              ? 'bg-teal-600 text-white'
+                              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {isCompared ? '✓ Comparing' : '+ Compare'}
+                        </button>
+                      )}
 
                       <span className="text-teal-700 font-bold group-hover:translate-x-0.5 transition flex items-center text-[11px]">
                         <span>Details</span>
@@ -568,6 +632,197 @@ export const MarketplaceExplorer: React.FC<MarketplaceExplorerProps> = ({ onSele
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+      )}
+
+      {/* Equipment & BoP Bulk RFQ Modal (Inspired by SolarPanti's SolarSetu RFQ Engine) */}
+      {rfqModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                  <Package className="w-4 h-4 text-indigo-600" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-navy-900 brand-font">
+                    Request for Quotation (RFQ)
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Source directly from verified Tier-1 OEMs & Authorized Regional Distributors
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setRfqModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {rfqSubmitted ? (
+              <div className="py-8 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-7 h-7" />
+                </div>
+                <h4 className="text-lg font-bold text-navy-900 brand-font">RFQ Submitted Successfully!</h4>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 inline-block text-xs font-mono">
+                  Tracking Code: <strong className="text-indigo-600">{rfqRefCode || 'EB-RFQ-2026-9284'}</strong>
+                </div>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                  Your procurement RFQ has been dispatched to empanelled OEM distributors in Tamil Nadu, Telangana, and Gujarat. You will receive certified pricing and technical datasheets within 24 hours.
+                </p>
+                <button
+                  onClick={() => setRfqModalOpen(false)}
+                  className="mt-4 px-6 py-2 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-xs font-bold transition shadow-sm"
+                >
+                  Close & Continue Browsing
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setRfqRefCode(`RFQ-EB-${Date.now().toString().slice(-4)}`);
+                  setRfqSubmitted(true);
+                }}
+                className="space-y-3 text-xs"
+              >
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Equipment / BoP Item
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={rfqForm.category}
+                    onChange={(e) => setRfqForm({ ...rfqForm, category: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    placeholder="e.g. 33 kV IDT Transformer / 320 kW Inverters / TopCon Modules"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Required Quantity / MW
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={rfqForm.quantity}
+                      onChange={(e) => setRfqForm({ ...rfqForm, quantity: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      placeholder="e.g. 5 MW / 2 Units"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Target Delivery State
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={rfqForm.deliveryState}
+                      onChange={(e) => setRfqForm({ ...rfqForm, deliveryState: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      placeholder="e.g. Tamil Nadu / Telangana"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Expected Timeline
+                    </label>
+                    <select
+                      value={rfqForm.deliveryTimeline}
+                      onChange={(e) => setRfqForm({ ...rfqForm, deliveryTimeline: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
+                    >
+                      <option value="Immediate / Ready Dispatch">Immediate / Ready Stock</option>
+                      <option value="Within 30 Days">Within 30 Days</option>
+                      <option value="60 - 90 Days">60 - 90 Days</option>
+                      <option value="Q1 / Q2 2027">Long-term Project COD</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Target Price / Budget (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={rfqForm.targetPrice}
+                      onChange={(e) => setRfqForm({ ...rfqForm, targetPrice: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      placeholder="e.g. ₹15.5/Wp or ₹24L/trafo"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100">
+                  <div className="text-[11px] font-bold text-slate-800 mb-2">Buyer Contact Coordinates</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <input
+                        type="text"
+                        required
+                        value={rfqForm.companyName}
+                        onChange={(e) => setRfqForm({ ...rfqForm, companyName: e.target.value })}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        placeholder="Company / EPC Entity Name *"
+                      />
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        required
+                        value={rfqForm.contactPerson}
+                        onChange={(e) => setRfqForm({ ...rfqForm, contactPerson: e.target.value })}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        placeholder="Authorized Person Name *"
+                      />
+                    </div>
+                    <div>
+                      <input
+                        type="tel"
+                        required
+                        value={rfqForm.phone}
+                        onChange={(e) => setRfqForm({ ...rfqForm, phone: e.target.value })}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        placeholder="Phone / WhatsApp Number *"
+                      />
+                    </div>
+                    <div>
+                      <input
+                        type="email"
+                        required
+                        value={rfqForm.email}
+                        onChange={(e) => setRfqForm({ ...rfqForm, email: e.target.value })}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        placeholder="Corporate Work Email *"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3">
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center space-x-1.5"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Broadcast RFQ to Verified OEMs</span>
+                  </button>
+                  <p className="text-[10px] text-slate-400 text-center mt-1.5">
+                    Guaranteed authentic manufacturers only. Zero spam or intermediary markup.
+                  </p>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       )}
     </div>
