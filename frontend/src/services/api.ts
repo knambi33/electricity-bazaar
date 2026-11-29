@@ -18,7 +18,12 @@ import {
   CampaignSignup,
   RooftopApplicantType
 } from "../types";
-import { FALLBACK_LISTINGS, FALLBACK_TENDERS } from "./fallbackData";
+import {
+  FALLBACK_LISTINGS,
+  FALLBACK_TENDERS,
+  FALLBACK_ROOFTOP_VENDORS,
+  FALLBACK_ROOFTOP_CAMPAIGNS
+} from "./fallbackData";
 
 const API_BASE = (((import.meta as any).env?.VITE_API_BASE_URL as string) || "/api/v1").replace(/\/$/, "");
 
@@ -436,12 +441,45 @@ class ApiService {
   }
 
   async getRooftopVendors(params: { district?: string; search?: string } = {}): Promise<RooftopVendor[]> {
-    const query = new URLSearchParams(params as Record<string, string>).toString();
-    return this.request<RooftopVendor[]>(`/rooftop/vendors${query ? `?${query}` : ""}`);
+    try {
+      const query = new URLSearchParams(params as Record<string, string>).toString();
+      const data = await this.request<RooftopVendor[]>(`/rooftop/vendors${query ? `?${query}` : ""}`);
+      if (data && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Static hosting or backend offline
+    }
+
+    let vendors = [...FALLBACK_ROOFTOP_VENDORS];
+    if (params.district && params.district !== "ALL") {
+      const d = params.district.toLowerCase();
+      vendors = vendors.filter(
+        v =>
+          v.registeredCity.toLowerCase().includes(d) ||
+          v.coveredDistricts.some(cd => cd.toLowerCase().includes(d)) ||
+          (v.state && v.state.toLowerCase().includes(d))
+      );
+    }
+    if (params.search) {
+      const s = params.search.toLowerCase();
+      vendors = vendors.filter(
+        v =>
+          v.name.toLowerCase().includes(s) ||
+          v.tradeName.toLowerCase().includes(s) ||
+          v.registeredCity.toLowerCase().includes(s) ||
+          (v.contactPerson && v.contactPerson.toLowerCase().includes(s))
+      );
+    }
+    return vendors;
   }
 
   async getRooftopCampaigns(): Promise<RooftopCampaign[]> {
-    return this.request<RooftopCampaign[]>("/rooftop/campaigns");
+    try {
+      const data = await this.request<RooftopCampaign[]>("/rooftop/campaigns");
+      if (data && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Fallback
+    }
+    return FALLBACK_ROOFTOP_CAMPAIGNS;
   }
 
   async createRooftopProposal(data: any): Promise<{ proposal: RooftopProposal; economics: RooftopEconomics; forwardedVendors: RooftopVendor[] }> {

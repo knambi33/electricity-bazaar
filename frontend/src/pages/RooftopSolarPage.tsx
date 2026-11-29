@@ -87,7 +87,9 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
   // Vendor & Campaign Directory
   const [vendors, setVendors] = useState<RooftopVendor[]>([]);
   const [campaigns, setCampaigns] = useState<RooftopCampaign[]>([]);
+  const [selectedStateFilter, setSelectedStateFilter] = useState<string>('ALL');
   const [selectedDistrictFilter, setSelectedDistrictFilter] = useState<string>('ALL');
+  const [selectedDropdownVendorId, setSelectedDropdownVendorId] = useState<string>('');
   const [vendorSearchQuery, setVendorSearchQuery] = useState<string>('');
 
   // Proposal Forwarding Modal / Form
@@ -222,8 +224,12 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
     const coveredDistricts = v.coveredDistricts || [];
     const specs = v.specialization || [];
     const vCity = v.registeredCity || '';
+    const vState = v.state || (vCity === 'Puducherry' ? 'Puducherry' : vCity === 'Hyderabad' ? 'Telangana' : 'Tamil Nadu');
     const name = v.name || '';
     const tradeName = v.tradeName || '';
+
+    const matchesState = selectedStateFilter === 'ALL' ||
+      vState.toLowerCase() === selectedStateFilter.toLowerCase();
 
     const matchesDistrict = selectedDistrictFilter === 'ALL' || 
       vCity.toLowerCase().includes(selectedDistrictFilter.toLowerCase()) ||
@@ -234,10 +240,13 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
       name.toLowerCase().includes(q) ||
       tradeName.toLowerCase().includes(q) ||
       vCity.toLowerCase().includes(q) ||
+      (v.contactPerson && v.contactPerson.toLowerCase().includes(q)) ||
       specs.some(s => s.toLowerCase().includes(q));
 
-    return matchesDistrict && matchesSearch;
+    return matchesState && matchesDistrict && matchesSearch;
   });
+
+  const selectedDropdownVendor = filteredVendors.find(v => v.id === selectedDropdownVendorId) || vendors.find(v => v.id === selectedDropdownVendorId);
 
   // Handle Bill File Upload (PDF, PNG, JPG)
   const handleBillFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1175,38 +1184,223 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
       </div>
 
       {/* Empanelled EPC Contractors Directory */}
-      <div id="epc-directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div id="epc-directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2">
               <span className="p-1 bg-teal-500/20 text-teal-600 rounded-md">
                 <Award className="w-4 h-4" />
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                Empanelled Tamil Nadu & Puducherry Rooftop EPC Vendors
+                PM Surya Ghar Registered & Empanelled Rooftop EPC Vendors
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Vetted engineering contractors with MNRE empanelment, TANGEDCO & Puducherry PED registration.
+              Official MNRE PM Surya Ghar registered vendors across Tamil Nadu, Telangana & Puducherry with direct contact details.
             </p>
           </div>
+          <a
+            href="https://pmsuryaghar.gov.in/#/registered-vendors"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-xl flex items-center space-x-1.5 transition"
+          >
+            <span>Verify on MNRE Portal</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
 
-          {/* District Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-            {['ALL', 'Coimbatore', 'Chennai', 'Madurai', 'Trichy', 'Salem', 'Puducherry'].map((dist) => (
-              <button
-                key={dist}
-                onClick={() => setSelectedDistrictFilter(dist)}
-                className={`px-3 py-1 text-xs font-bold rounded-lg transition ${
-                  selectedDistrictFilter === dist
-                    ? 'bg-white text-navy-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+        {/* PM Surya Ghar State, District & Vendor Dropdown Filter Bar */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* State Dropdown */}
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                1. Select State / UT
+              </label>
+              <select
+                value={selectedStateFilter}
+                onChange={(e) => {
+                  setSelectedStateFilter(e.target.value);
+                  setSelectedDistrictFilter('ALL');
+                  setSelectedDropdownVendorId('');
+                }}
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none"
               >
-                {dist === 'ALL' ? 'All Districts' : dist}
-              </button>
-            ))}
+                <option value="ALL">All States (TN, TG, PY)</option>
+                <option value="Tamil Nadu">TAMIL NADU</option>
+                <option value="Telangana">TELANGANA</option>
+                <option value="Puducherry">PUDUCHERRY</option>
+              </select>
+            </div>
+
+            {/* District Dropdown */}
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                2. Select District / Hub
+              </label>
+              <select
+                value={selectedDistrictFilter}
+                onChange={(e) => {
+                  setSelectedDistrictFilter(e.target.value);
+                  setSelectedDropdownVendorId('');
+                }}
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              >
+                <option value="ALL">All Districts</option>
+                {selectedStateFilter === 'Telangana' ? (
+                  <>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Rangareddy">Rangareddy</option>
+                  </>
+                ) : selectedStateFilter === 'Puducherry' ? (
+                  <>
+                    <option value="Puducherry">Puducherry</option>
+                    <option value="Karaikal">Karaikal</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                    <option value="Chengalpattu">Chengalpattu</option>
+                    <option value="Kanchipuram">Kanchipuram</option>
+                    <option value="Madurai">Madurai</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Puducherry">Puducherry</option>
+                  </>
+                )}
+              </select>
+            </div>
+
+            {/* Vendor Selection Dropdown */}
+            <div className="lg:col-span-2">
+              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                3. Quick Select Registered Vendor ({filteredVendors.length} Found)
+              </label>
+              <select
+                value={selectedDropdownVendorId}
+                onChange={(e) => setSelectedDropdownVendorId(e.target.value)}
+                className="w-full px-3 py-2.5 bg-teal-50/50 border border-teal-300 rounded-xl text-xs font-bold text-navy-900 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              >
+                <option value="">-- Choose a PM Surya Ghar Vendor to View Full Contact & Details --</option>
+                {filteredVendors.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name} — {v.registeredCity} (★{v.rating} | {v.rooftopProjectsCompleted} installs | {v.phone})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          {/* Search input + District Quick Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="relative flex-1 min-w-[220px] max-w-sm">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={vendorSearchQuery}
+                onChange={(e) => setVendorSearchQuery(e.target.value)}
+                placeholder="Search vendor name, contact person, or city..."
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {['ALL', 'Chennai', 'Coimbatore', 'Hyderabad', 'Puducherry'].map((dist) => (
+                <button
+                  key={dist}
+                  onClick={() => {
+                    setSelectedDistrictFilter(dist);
+                    setSelectedDropdownVendorId('');
+                  }}
+                  className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition border ${
+                    selectedDistrictFilter === dist
+                      ? 'bg-navy-900 text-white border-navy-900'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {dist === 'ALL' ? 'All Hubs' : dist}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Selected Vendor Instant Details Card (when chosen from dropdown) */}
+          {selectedDropdownVendor && (
+            <div className="mt-4 bg-gradient-to-br from-slate-900 via-navy-900 to-teal-950 text-white rounded-2xl p-5 border border-teal-500/40 shadow-lg space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded uppercase">
+                      PM Surya Ghar Registered
+                    </span>
+                    <span className="text-[11px] text-amber-300 font-bold">
+                      ★ {selectedDropdownVendor.rating}/5 ({selectedDropdownVendor.reviewCount} reviews)
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-extrabold text-white mt-1">{selectedDropdownVendor.name}</h3>
+                  <p className="text-xs text-teal-300">
+                    Contact Representative: <strong className="text-white">{selectedDropdownVendor.contactPerson || selectedDropdownVendor.tradeName}</strong>
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setSelectedVendorForProposal(selectedDropdownVendor.id);
+                    setShowProposalModal(true);
+                  }}
+                  className="px-4 py-2.5 bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold rounded-xl text-xs transition flex items-center space-x-1.5 shadow-sm"
+                >
+                  <FileCheck className="w-4 h-4" />
+                  <span>Request Quote from This Vendor</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Phone Number</span>
+                  <a href={`tel:${selectedDropdownVendor.phone}`} className="text-sm font-bold text-teal-300 hover:underline flex items-center space-x-1.5 mt-0.5">
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{selectedDropdownVendor.phone}</span>
+                  </a>
+                </div>
+
+                <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Email Address</span>
+                  <a href={`mailto:${selectedDropdownVendor.contactEmail}`} className="text-xs font-bold text-white hover:text-teal-300 break-all flex items-center space-x-1.5 mt-1">
+                    <Mail className="w-3.5 h-3.5 flex-shrink-0 text-teal-400" />
+                    <span>{selectedDropdownVendor.contactEmail}</span>
+                  </a>
+                </div>
+
+                <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Registered Hub / Location</span>
+                  <span className="text-xs font-semibold text-slate-200 flex items-start space-x-1 mt-1">
+                    <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-teal-400 mt-0.5" />
+                    <span>{selectedDropdownVendor.headquarters}</span>
+                  </span>
+                </div>
+
+                <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">PM Surya Ghar Track Record</span>
+                  <div className="text-xs font-bold text-white mt-1">
+                    {selectedDropdownVendor.rooftopProjectsCompleted} Installations ({selectedDropdownVendor.installedCapacityKwp || Math.round(selectedDropdownVendor.totalInstalledCapacityMw * 1000)} kWp)
+                  </div>
+                </div>
+              </div>
+
+              {selectedDropdownVendor.brands && selectedDropdownVendor.brands.length > 0 && (
+                <div className="text-[11px] text-slate-300 flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-slate-400 font-semibold">Registered Brands:</span>
+                  {selectedDropdownVendor.brands.map((b, i) => (
+                    <span key={i} className="bg-slate-800 border border-slate-700 text-teal-300 px-2 py-0.5 rounded font-semibold">
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Vendors Grid */}
@@ -1220,12 +1414,14 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                      {vendor.registeredCity} Hub
+                      {vendor.registeredCity} • {vendor.state || 'Tamil Nadu'}
                     </span>
                     <h3 className="font-extrabold text-base text-slate-900 mt-1 leading-snug">
                       {vendor.name}
                     </h3>
-                    <span className="text-xs font-semibold text-slate-500">{vendor.tradeName}</span>
+                    <span className="text-xs font-semibold text-slate-500">
+                      Contact: <strong className="text-slate-800">{vendor.contactPerson || vendor.tradeName}</strong>
+                    </span>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <div className="inline-flex items-center space-x-1 bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold text-xs">
@@ -1240,6 +1436,29 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
                   {vendor.badge}
                 </div>
 
+                {/* Direct Contact & Registered Location Box */}
+                <div className="bg-teal-50/40 border border-teal-100 rounded-xl p-3 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <a href={`tel:${vendor.phone}`} className="font-bold text-teal-800 hover:underline flex items-center space-x-1.5">
+                      <Phone className="w-3.5 h-3.5 text-teal-600" />
+                      <span>{vendor.phone}</span>
+                    </a>
+                    <span className="text-[10px] bg-white border border-teal-200 text-teal-700 px-1.5 py-0.5 rounded font-semibold">
+                      MNRE Verified
+                    </span>
+                  </div>
+                  <div className="flex items-center space-x-1.5 text-[11px] text-slate-700 truncate">
+                    <Mail className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    <a href={`mailto:${vendor.contactEmail}`} className="hover:text-teal-700 truncate">
+                      {vendor.contactEmail}
+                    </a>
+                  </div>
+                  <div className="flex items-start space-x-1.5 text-[11px] text-slate-600">
+                    <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                    <span className="line-clamp-2">{vendor.headquarters}</span>
+                  </div>
+                </div>
+
                 {/* Vendor Stats */}
                 <div className="grid grid-cols-3 gap-2 text-center py-2 border-y border-slate-100">
                   <div>
@@ -1248,10 +1467,12 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-800">{vendor.rooftopProjectsCompleted}+</div>
-                    <div className="text-[10px] text-slate-400 uppercase">Projects</div>
+                    <div className="text-[10px] text-slate-400 uppercase">Installs</div>
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-teal-700">{vendor.totalInstalledCapacityMw} MW</div>
+                    <div className="text-sm font-bold text-teal-700">
+                      {vendor.installedCapacityKwp ? `${vendor.installedCapacityKwp} kWp` : `${vendor.totalInstalledCapacityMw} MW`}
+                    </div>
                     <div className="text-[10px] text-slate-400 uppercase">Installed</div>
                   </div>
                 </div>
@@ -1263,18 +1484,6 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
                     {(vendor.coveredDistricts || []).map((d, i) => (
                       <span key={i} className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
                         {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Specializations */}
-                <div className="text-xs space-y-1">
-                  <div className="text-slate-400 text-[11px] font-medium">Specialization:</div>
-                  <div className="flex flex-wrap gap-1">
-                    {(vendor.specialization || []).map((s, i) => (
-                      <span key={i} className="text-[10px] bg-sky-50 text-sky-800 px-2 py-0.5 rounded border border-sky-100 font-medium">
-                        {s}
                       </span>
                     ))}
                   </div>
@@ -1515,6 +1724,24 @@ export const RooftopSolarPage: React.FC<RooftopSolarPageProps> = ({ setCurrentVi
                 )}
 
                 <div className="space-y-3 pt-1">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Preferred PM Surya Ghar Registered Vendor (Optional)
+                    </label>
+                    <select
+                      value={selectedVendorForProposal || ''}
+                      onChange={(e) => setSelectedVendorForProposal(e.target.value || null)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-slate-50 font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                    >
+                      <option value="">Auto-Match Top 3 MNRE Empanelled Vendors in {city}</option>
+                      {vendors.map(v => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.registeredCity}, {v.state || 'TN'}) — {v.phone}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Full Name of Applicant / RWA Secretary *
