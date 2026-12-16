@@ -51,17 +51,27 @@ export const StorageMarketplacePage: React.FC<StoragePageProps> = ({ onSelectLis
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div>
-        <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-teal-600 uppercase tracking-wider mb-1">
-          <BatteryCharging className="w-4 h-4" />
-          <span>Flexibility, Peak Shaving & Green RTC</span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-teal-600 uppercase tracking-wider mb-1">
+            <BatteryCharging className="w-4 h-4" />
+            <span>Flexibility, Peak Shaving & Green RTC</span>
+          </div>
+          <h1 className="text-3xl font-extrabold text-navy-900 brand-font">
+            Energy Storage Systems (BESS & Pumped Hydro)
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
+            Storage is essential to bridge solar generation bell curves with industrial evening peak demand. Discover grid-scale Battery Energy Storage Systems (BESS) and Pumped Storage Hydro (PSP) with transparent Power (MW) and Energy (MWh) metrics.
+          </p>
         </div>
-        <h1 className="text-3xl font-extrabold text-navy-900 brand-font">
-          Energy Storage Systems (BESS & Pumped Hydro)
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
-          Storage is essential to bridge solar generation bell curves with industrial evening peak demand. Discover grid-scale Battery Energy Storage Systems (BESS) and Pumped Storage Hydro (PSP) with transparent Power (MW) and Energy (MWh) metrics.
-        </p>
+        <button
+          onClick={() => setCurrentView('bess-trading')}
+          className="shrink-0 bg-navy-900 hover:bg-teal-600 text-white hover:text-navy-900 font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center space-x-2 shadow-sm"
+        >
+          <Zap className="w-4 h-4 text-teal-400" />
+          <span>Open Live BESS Trading Desk</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {/* Subtype Filter Tabs */}

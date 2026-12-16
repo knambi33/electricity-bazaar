@@ -16,13 +16,18 @@ import {
   RooftopCampaign,
   RooftopProposal,
   CampaignSignup,
-  RooftopApplicantType
+  RooftopApplicantType,
+  BessTradeOrder,
+  BessTradeExecution,
+  BessHubBenchmark
 } from "../types";
 import {
   FALLBACK_LISTINGS,
   FALLBACK_TENDERS,
   FALLBACK_ROOFTOP_VENDORS,
-  FALLBACK_ROOFTOP_CAMPAIGNS
+  FALLBACK_ROOFTOP_CAMPAIGNS,
+  FALLBACK_BESS_ORDERS,
+  FALLBACK_BESS_HUBS
 } from "./fallbackData";
 
 const API_BASE = (((import.meta as any).env?.VITE_API_BASE_URL as string) || "/api/v1").replace(/\/$/, "");
@@ -499,6 +504,91 @@ class ApiService {
       method: "POST",
       body: JSON.stringify(data)
     });
+  }
+
+  // --- BESS Trading Desk ---
+  async getBessOrders(params: {
+    state?: string;
+    productType?: string;
+    side?: string;
+    duration?: string;
+  } = {}): Promise<BessTradeOrder[]> {
+    try {
+      const query = new URLSearchParams(params as Record<string, string>).toString();
+      const data = await this.request<BessTradeOrder[]>(`/bess-trading/orders${query ? `?${query}` : ""}`);
+      if (data && Array.isArray(data)) return data;
+    } catch {
+      // Static hosting or backend offline
+    }
+
+    let orders = [...FALLBACK_BESS_ORDERS] as BessTradeOrder[];
+    if (params.state && params.state !== "ALL") {
+      orders = orders.filter(o => o.state.toLowerCase() === params.state!.toLowerCase());
+    }
+    if (params.productType && params.productType !== "ALL") {
+      orders = orders.filter(o => o.productType === params.productType);
+    }
+    if (params.side && params.side !== "ALL") {
+      orders = orders.filter(o => o.side === params.side);
+    }
+    if (params.duration && params.duration !== "ALL") {
+      orders = orders.filter(o => String(o.durationHours) === params.duration);
+    }
+    return orders;
+  }
+
+  async getBessHubs(): Promise<BessHubBenchmark[]> {
+    try {
+      const data = await this.request<BessHubBenchmark[]>("/bess-trading/hubs");
+      if (data && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Static fallback
+    }
+    return FALLBACK_BESS_HUBS;
+  }
+
+  async createBessOrder(payload: Omit<BessTradeOrder, "id" | "orderCode" | "status" | "createdAt">): Promise<BessTradeOrder> {
+    try {
+      return await this.request<BessTradeOrder>("/bess-trading/orders", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    } catch {
+      // Graceful offline/demo fallback
+      return {
+        ...payload,
+        id: `bess-ord-${Date.now()}`,
+        orderCode: `BESS-${payload.state.slice(0, 2).toUpperCase()}-${Math.floor(500 + Math.random() * 499)}`,
+        status: "OPEN",
+        createdAt: new Date().toISOString()
+      };
+    }
+  }
+
+  async executeBessTrade(payload: {
+    orderId: string;
+    orderCode: string;
+    counterpartyOrg: string;
+    contactEmail: string;
+    requestedMw: number;
+    requestedMwh: number;
+    bidPriceInrPerKwh?: number | null;
+    notes?: string;
+  }): Promise<BessTradeExecution> {
+    try {
+      return await this.request<BessTradeExecution>("/bess-trading/executions", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    } catch {
+      return {
+        ...payload,
+        id: `bess-exec-${Date.now()}`,
+        executionCode: `TRD-${Math.floor(10000 + Math.random() * 89999)}`,
+        status: "SUBMITTED",
+        createdAt: new Date().toISOString()
+      };
+    }
   }
 }
 

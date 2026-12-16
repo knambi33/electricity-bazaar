@@ -9,6 +9,7 @@ import { EconomicsCalculatorPage } from './pages/EconomicsCalculatorPage';
 import { BuyPowerPage } from './pages/BuyPowerPage';
 import { SellPowerPage } from './pages/SellPowerPage';
 import { StorageMarketplacePage } from './pages/StorageMarketplacePage';
+import { BessTradingPage } from './pages/BessTradingPage';
 import { TendersPage } from './pages/TendersPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { RooftopSolarPage } from './pages/RooftopSolarPage';
@@ -157,6 +158,10 @@ export const App: React.FC = () => {
             onSelectListing={handleSelectListing}
             setCurrentView={setCurrentView}
           />
+        )}
+
+        {currentView === 'bess-trading' && (
+          <BessTradingPage setCurrentView={setCurrentView} />
         )}
 
         {currentView === 'tenders' && (

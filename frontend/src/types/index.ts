@@ -470,3 +470,62 @@ export interface CampaignSignup {
   status: "REGISTERED" | "ORIENTATION_SCHEDULED" | "EPC_PROPOSALS_PREPARED";
   createdAt: string;
 }
+
+export type BessProductType =
+  | "PEAK_SHAVING"
+  | "FDRE_RTC"
+  | "ARBITRAGE_BLOCK"
+  | "TOLLING_BAAS"
+  | "ANCILLARY_FCR";
+
+export type BessOrderSide = "OFFER" | "BID";
+
+export interface BessTradeOrder {
+  id: string;
+  orderCode: string;
+  side: BessOrderSide;
+  productType: BessProductType;
+  title: string;
+  counterpartyName: string;
+  verificationStatus: "VERIFIED_FOR_STATED_SCOPE" | "DOCUMENTS_REVIEWED" | "SUBMITTED_FOR_VERIFICATION";
+  state: string;
+  substationHub: string;
+  interconnectionType: "CTU_ISTS" | "STU_INTRA" | "BTM_INDUSTRIAL";
+  powerMw: number;
+  energyMwh: number;
+  durationHours: number;
+  minLotMw: number;
+  rtePct: number;
+  deliveryWindow: string;
+  priceInrPerKwh: number | null;
+  tollingFeeInrPerKwMonth: number | null;
+  tenureMonths: number;
+  chemistry: "LFP" | "LFP_LIQUID_COOLED" | "Na_ION";
+  status: "OPEN" | "PARTIALLY_FILLED" | "MATCHED";
+  createdAt: string;
+}
+
+export interface BessTradeExecution {
+  id: string;
+  executionCode: string;
+  orderId: string;
+  orderCode: string;
+  counterpartyOrg: string;
+  contactEmail: string;
+  requestedMw: number;
+  requestedMwh: number;
+  bidPriceInrPerKwh?: number | null;
+  notes?: string;
+  status: "SUBMITTED" | "MATCHED_PENDING_PPA";
+  createdAt: string;
+}
+
+export interface BessHubBenchmark {
+  state: string;
+  hubName: string;
+  offPeakSolarInrKwh: number;
+  eveningPeakInrKwh: number;
+  grossSpreadInrKwh: number;
+  activeLiquidityMw: number;
+  avgTollingInrKwMonth: number;
+}

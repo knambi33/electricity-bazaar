@@ -43,6 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'rooftop', label: 'Rooftop Solar', badge: 'TN Pilot' },
     { id: 'calculator', label: 'Economics Calculator' },
     { id: 'storage', label: 'Storage (BESS/PSP)' },
+    { id: 'bess-trading', label: 'BESS Trading', badge: 'Live' },
     { id: 'tenders', label: 'Tenders' },
     { id: 'services', label: 'Services' },
     { id: 'buy-power', label: 'Buy Power' },

@@ -13,6 +13,7 @@ import enquiryRoutes from "./routes/enquiries";
 import tenderRoutes from "./routes/tenders";
 import adminRoutes from "./routes/admin";
 import rooftopRoutes from "./routes/rooftop";
+import bessTradingRoutes from "./routes/bessTrading";
 
 dotenv.config();
 
@@ -80,6 +81,7 @@ app.use("/api/v1/enquiries", enquiryRoutes);
 app.use("/api/v1", tenderRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/rooftop", rooftopRoutes);
+app.use("/api/v1/bess-trading", bessTradingRoutes);
 
 // Serve Frontend Static in production if dist folder exists
 const possibleDistPaths = [
