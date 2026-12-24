@@ -115,21 +115,17 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo */}
-          <div 
-            className="flex items-center space-x-3 cursor-pointer select-none"
+          <div
+            className="flex items-center cursor-pointer select-none shrink-0"
             onClick={() => setCurrentView('home')}
+            title="ElectricityBazaar.in — India's Power Marketplace"
           >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-teal-600 to-emerald-400 flex items-center justify-center shadow-md shadow-teal-500/20">
-              <Zap className="w-6 h-6 text-navy-900 fill-current" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-1">
-                <span className="text-xl font-bold tracking-tight text-white brand-font">Electricity</span>
-                <span className="text-xl font-extrabold tracking-tight text-teal-400 brand-font">Bazaar</span>
-              </div>
-              <span className="text-[10px] tracking-wider text-slate-400 uppercase block font-medium">
-                India's Power Marketplace
-              </span>
+            <div className="bg-white/95 hover:bg-white px-2.5 py-1 rounded-xl border border-slate-700/60 shadow-sm transition">
+              <img
+                src="/electricitybazaar-logo.png"
+                alt="ElectricityBazaar.in — India's Power Marketplace"
+                className="h-9 sm:h-10 w-auto object-contain"
+              />
             </div>
           </div>
 

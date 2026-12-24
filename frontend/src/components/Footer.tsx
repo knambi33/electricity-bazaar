@@ -12,11 +12,12 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentView }) => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Info */}
           <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-navy-900 fill-current" />
-              </div>
-              <span className="text-lg font-bold text-white brand-font">Electricity Bazaar</span>
+            <div className="inline-block bg-white/95 px-3 py-1.5 rounded-xl border border-slate-700/60 shadow-sm">
+              <img
+                src="/electricitybazaar-logo.png"
+                alt="ElectricityBazaar.in — India's Power Marketplace"
+                className="h-10 w-auto object-contain"
+              />
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
               India's B2B digital marketplace for power procurement intelligence, renewable energy developer discovery, group captive structuring, and landed-cost modeling.
