@@ -60,6 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <strong className="text-teal-400">Flagship Dual Pilot:</strong> Active in <span className="text-white font-semibold">Tamil Nadu (TNERC / TANGEDCO)</span> & <span className="text-white font-semibold">Telangana (TSERC / TSSPDCL)</span>
           </span>
         </div>
+        {(import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_SWITCHER === 'true') && (
         <div className="flex items-center space-x-3 mt-1 sm:mt-0">
           <span className="text-slate-400 hidden sm:inline">Switch Demo Profile:</span>
           <button
@@ -93,6 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             Admin
           </button>
         </div>
+        )}
       </div>
 
       {/* Main Navbar */}

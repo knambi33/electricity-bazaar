@@ -149,7 +149,9 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentView }) => {
             &copy; {new Date().getFullYear()} Electricity Bazaar | India's Electricity & Energy Marketplace. All rights reserved.
           </div>
           <div className="mt-2 sm:mt-0 text-[11px] text-slate-400">
-            DEMO ENVIRONMENT — PILOT CO-FLAGSHIPS: TAMIL NADU & TELANGANA
+            {(import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_SWITCHER === 'true')
+              ? 'DEMO ENVIRONMENT — PILOT CO-FLAGSHIPS: TAMIL NADU & TELANGANA'
+              : 'PILOT CO-FLAGSHIPS: TAMIL NADU & TELANGANA'}
           </div>
         </div>
       </div>

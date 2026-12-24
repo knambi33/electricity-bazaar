@@ -49,7 +49,12 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentView, onSelectList
           api.getTenders()
         ]);
         setFeaturedListings(listingsRes.data || []);
-        setRecentTenders((tendersRes || []).slice(0, 3));
+        const nowMs = Date.now();
+        const activeTenders = (tendersRes || []).filter((t: TenderOpportunity) => {
+          const deadline = t.submissionDeadline ? new Date(t.submissionDeadline).getTime() : NaN;
+          return !Number.isNaN(deadline) && deadline >= nowMs;
+        });
+        setRecentTenders(activeTenders.slice(0, 3));
       } catch (err) {
         console.error("Home data load error", err);
       } finally {
@@ -501,6 +506,17 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentView, onSelectList
           </button>
         </div>
 
+        {recentTenders.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-600">
+            No open tenders currently featured.{' '}
+            <button
+              onClick={() => setCurrentView('tenders')}
+              className="text-teal-700 font-bold hover:underline"
+            >
+              Browse the full tender archive
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {recentTenders.map((tender) => (
             <div
@@ -540,6 +556,7 @@ export const HomePage: React.FC<HomePageProps> = ({ setCurrentView, onSelectList
             </div>
           ))}
         </div>
+        )}
       </section>
 
       {/* ============================================================
