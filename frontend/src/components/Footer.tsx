@@ -133,6 +133,19 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentView }) => {
           </div>
         </div>
 
+        {/* Ecosystem Network Links */}
+        <div className="mt-10 pt-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            PowerPPT &amp; ElectricityBazaar Network
+          </span>
+          <div className="flex flex-wrap items-center gap-4 text-slate-300">
+            <a href="https://power360.in/?utm_source=electricitybazaar&utm_medium=footer" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition">Power360 News ↗</a>
+            <a href="https://powerppt.com/?utm_source=electricitybazaar&utm_medium=footer" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition">PowerPPT Decks ↗</a>
+            <a href="https://regulatory.powerppt.com/?utm_source=electricitybazaar&utm_medium=footer" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition">Regulatory Desk ↗</a>
+            <a href="https://projects.powerppt.com/?utm_source=electricitybazaar&utm_medium=footer" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition">Projects Tracker ↗</a>
+          </div>
+        </div>
+
         {/* Regulatory Disclaimer Banner */}
         <div className="mt-10 pt-6 border-t border-slate-800 bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
           <div className="flex items-start space-x-3">

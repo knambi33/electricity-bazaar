@@ -52,6 +52,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-50 bg-navy-900 border-b border-slate-800 text-white shadow-lg">
+      {/* Shared Ecosystem Network Bar */}
+      <div className="bg-[#060d18] px-4 py-1 text-[11px] text-slate-300 border-b border-slate-800/80 flex flex-wrap justify-between items-center gap-2">
+        <span className="font-medium text-slate-400">
+          PowerPPT &amp; ElectricityBazaar Network
+        </span>
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <a href="https://powerppt.com/?utm_source=electricitybazaar&utm_medium=network_bar" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition-colors">PowerPPT ↗</a>
+          <a href="https://projects.powerppt.com/?utm_source=electricitybazaar&utm_medium=network_bar" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition-colors">Projects Tracker ↗</a>
+          <a href="https://regulatory.powerppt.com/?utm_source=electricitybazaar&utm_medium=network_bar" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition-colors">Regulatory Desk ↗</a>
+          <a href="https://power360.in/?utm_source=electricitybazaar&utm_medium=network_bar" target="_blank" rel="noopener noreferrer" className="hover:text-teal-400 transition-colors">Power360 News ↗</a>
+          <span className="text-teal-400 font-bold">ElectricityBazaar</span>
+        </div>
+      </div>
+
       {/* Top micro-bar: Pilot States notice & quick demo switcher */}
       <div className="bg-navy-800 px-4 py-1 text-xs text-slate-300 border-b border-slate-800 flex flex-wrap justify-between items-center">
         <div className="flex items-center space-x-2">
