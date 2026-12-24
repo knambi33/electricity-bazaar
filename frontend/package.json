@@ -23,6 +23,10 @@
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
     "typescript": "^5.6.3",
-    "vite": "^5.4.10"
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "semver": "^6.3.2",
+    "postcss-selector-parser": "^6.1.6"
   }
 }
