@@ -12,9 +12,9 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentView }) => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Info */}
           <div className="space-y-4">
-            <div className="inline-block bg-white/95 px-3 py-1.5 rounded-xl border border-slate-700/60 shadow-sm">
+            <div>
               <img
-                src="/electricitybazaar-logo.png"
+                src="/bazaar-logo-dark.svg"
                 alt="ElectricityBazaar.in — India's Power Marketplace"
                 className="h-10 w-auto object-contain"
               />

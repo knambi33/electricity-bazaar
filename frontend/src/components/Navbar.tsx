@@ -120,11 +120,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setCurrentView('home')}
             title="ElectricityBazaar.in — India's Power Marketplace"
           >
-            <div className="bg-white/95 hover:bg-white px-2.5 py-1 rounded-xl border border-slate-700/60 shadow-sm transition">
+            <div className="flex items-center">
               <img
-                src="/electricitybazaar-logo.png"
+                src="/bazaar-logo-dark.svg"
                 alt="ElectricityBazaar.in — India's Power Marketplace"
-                className="h-9 sm:h-10 w-auto object-contain"
+                className="h-10 sm:h-11 w-auto object-contain"
               />
             </div>
           </div>
