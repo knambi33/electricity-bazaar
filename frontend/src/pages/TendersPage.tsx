@@ -1,19 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { 
   FileText, 
-  Calendar, 
   ExternalLink, 
-  Building2, 
   Search, 
-  Filter, 
-  Clock, 
-  ShieldCheck,
-  AlertCircle
+  Clock,
+  Zap
 } from 'lucide-react';
 import { api } from '../services/api';
 import { TenderOpportunity } from '../types';
+import { ShortTermAuctionTracker } from '../components/ShortTermAuctionTracker';
 
 export const TendersPage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'TENDERS' | 'SHORT_TERM_AUCTIONS'>('TENDERS');
   const [tenders, setTenders] = useState<TenderOpportunity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -53,7 +51,45 @@ export const TendersPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Filter and Search Bar */}
+      {/* Top-Level Mode Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <button
+          onClick={() => setActiveTab('TENDERS')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition border ${
+            activeTab === 'TENDERS'
+              ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>Utility &amp; Infra Tenders</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('SHORT_TERM_AUCTIONS')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition border ${
+            activeTab === 'SHORT_TERM_AUCTIONS'
+              ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-teal-50 hover:border-teal-300'
+          }`}
+        >
+          <Zap className="w-4 h-4" />
+          <span>Short-Term Auctions &amp; Peak Tariffs</span>
+          <span className={`text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase ${
+            activeTab === 'SHORT_TERM_AUCTIONS'
+              ? 'bg-white/20 text-white'
+              : 'bg-amber-100 text-amber-800'
+          }`}>
+            36 States/UTs
+          </span>
+        </button>
+      </div>
+
+      {activeTab === 'SHORT_TERM_AUCTIONS' ? (
+        <ShortTermAuctionTracker />
+      ) : (
+        <>
+          {/* Filter and Search Bar */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
           <input
@@ -147,6 +183,8 @@ export const TendersPage: React.FC = () => {
             </div>
           ))}
         </div>
+      )}
+        </>
       )}
     </div>
   );
