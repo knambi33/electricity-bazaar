@@ -4,14 +4,16 @@ import {
   ExternalLink, 
   Search, 
   Clock,
-  Zap
+  Zap,
+  BarChart3
 } from 'lucide-react';
 import { api } from '../services/api';
 import { TenderOpportunity } from '../types';
 import { ShortTermAuctionTracker } from '../components/ShortTermAuctionTracker';
+import { IexTamAnyDaySummary } from '../components/IexTamAnyDaySummary';
 
 export const TendersPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'TENDERS' | 'SHORT_TERM_AUCTIONS'>('TENDERS');
+  const [activeTab, setActiveTab] = useState<'TENDERS' | 'SHORT_TERM_AUCTIONS' | 'IEX_TAM_ANYDAY'>('TENDERS');
   const [tenders, setTenders] = useState<TenderOpportunity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -83,10 +85,31 @@ export const TendersPage: React.FC = () => {
             36 States/UTs
           </span>
         </button>
+
+        <button
+          onClick={() => setActiveTab('IEX_TAM_ANYDAY')}
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition border ${
+            activeTab === 'IEX_TAM_ANYDAY'
+              ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4" />
+          <span>IEX TAM Any-Day (2026)</span>
+          <span className={`text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase ${
+            activeTab === 'IEX_TAM_ANYDAY'
+              ? 'bg-white/20 text-white'
+              : 'bg-emerald-100 text-emerald-800'
+          }`}>
+            Verified PDFs
+          </span>
+        </button>
       </div>
 
       {activeTab === 'SHORT_TERM_AUCTIONS' ? (
         <ShortTermAuctionTracker />
+      ) : activeTab === 'IEX_TAM_ANYDAY' ? (
+        <IexTamAnyDaySummary />
       ) : (
         <>
           {/* Filter and Search Bar */}
