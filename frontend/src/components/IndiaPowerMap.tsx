@@ -22,6 +22,101 @@ import {
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { api } from '../services/api';
+import { ALL_STATE_PROFILES } from '../data/shortTermAuctionsData';
+
+interface StateGridMix {
+  peakDemandMw: number;
+  typicalFreqHz: string;
+  thermalPct: number;
+  solarPct: number;
+  windPct: number;
+  hydroNuclearOtherPct: number;
+  openAccessExchangePct: number;
+  sourceLabel: string;
+}
+
+const STATE_GRID_MIX: Record<string, StateGridMix> = {
+  'Tamil Nadu': {
+    peakDemandMw: 20830,
+    typicalFreqHz: '49.98 Hz',
+    thermalPct: 36,
+    solarPct: 16,
+    windPct: 15,
+    hydroNuclearOtherPct: 17,
+    openAccessExchangePct: 16,
+    sourceLabel: 'TANTRANSCO SLDC Benchmark'
+  },
+  'Telangana': {
+    peakDemandMw: 16623,
+    typicalFreqHz: '50.00 Hz',
+    thermalPct: 48,
+    solarPct: 22,
+    windPct: 1,
+    hydroNuclearOtherPct: 16,
+    openAccessExchangePct: 13,
+    sourceLabel: 'TSTRANSCO SLDC Benchmark'
+  },
+  'Puducherry': {
+    peakDemandMw: 585,
+    typicalFreqHz: '49.99 Hz',
+    thermalPct: 0,
+    solarPct: 9,
+    windPct: 0,
+    hydroNuclearOtherPct: 68,
+    openAccessExchangePct: 23,
+    sourceLabel: 'PED / Central Share Benchmark'
+  },
+  'Gujarat': {
+    peakDemandMw: 24544,
+    typicalFreqHz: '50.01 Hz',
+    thermalPct: 43,
+    solarPct: 21,
+    windPct: 19,
+    hydroNuclearOtherPct: 9,
+    openAccessExchangePct: 8,
+    sourceLabel: 'SLDC Gujarat Benchmark'
+  },
+  'Maharashtra': {
+    peakDemandMw: 29800,
+    typicalFreqHz: '49.99 Hz',
+    thermalPct: 52,
+    solarPct: 12,
+    windPct: 10,
+    hydroNuclearOtherPct: 15,
+    openAccessExchangePct: 11,
+    sourceLabel: 'MSLDC Indicative Benchmark'
+  },
+  'Rajasthan': {
+    peakDemandMw: 19650,
+    typicalFreqHz: '50.00 Hz',
+    thermalPct: 34,
+    solarPct: 36,
+    windPct: 12,
+    hydroNuclearOtherPct: 9,
+    openAccessExchangePct: 9,
+    sourceLabel: 'RVPNL Indicative Benchmark'
+  },
+  'Karnataka': {
+    peakDemandMw: 17220,
+    typicalFreqHz: '50.00 Hz',
+    thermalPct: 29,
+    solarPct: 26,
+    windPct: 16,
+    hydroNuclearOtherPct: 19,
+    openAccessExchangePct: 10,
+    sourceLabel: 'KPTCL Indicative Benchmark'
+  },
+  'Andhra Pradesh': {
+    peakDemandMw: 13840,
+    typicalFreqHz: '49.99 Hz',
+    thermalPct: 46,
+    solarPct: 18,
+    windPct: 14,
+    hydroNuclearOtherPct: 12,
+    openAccessExchangePct: 10,
+    sourceLabel: 'APSLDC Indicative Benchmark'
+  }
+};
 
 export interface StatePowerInfo {
   name: string;
@@ -876,6 +971,107 @@ export const IndiaPowerMap: React.FC<IndiaPowerMapProps> = ({
                   </span>
                 </div>
               </div>
+
+              {/* State Grid Mix & Peak Demand Snapshot */}
+              {(() => {
+                const gridMix: StateGridMix = STATE_GRID_MIX[activeInfo.name] || {
+                  peakDemandMw: 10500,
+                  typicalFreqHz: '50.00 Hz',
+                  thermalPct: 50,
+                  solarPct: 14,
+                  windPct: 8,
+                  hydroNuclearOtherPct: 16,
+                  openAccessExchangePct: 12,
+                  sourceLabel: 'CEA Indicative Mix'
+                };
+                const auctionProfile = ALL_STATE_PROFILES.find(
+                  p => p.state.toLowerCase() === activeInfo.name.toLowerCase()
+                );
+                return (
+                  <div className="bg-slate-900/85 border border-slate-700/80 rounded-xl p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-teal-300 flex items-center space-x-1">
+                        <Activity className="w-3 h-3" />
+                        <span>Grid Mix &amp; Peak Demand</span>
+                      </span>
+                      <span className="text-[9px] font-mono text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
+                        {gridMix.typicalFreqHz}
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">Record Peak Demand</span>
+                        <span className="text-base font-extrabold text-white">
+                          {gridMix.peakDemandMw.toLocaleString('en-IN')} MW
+                        </span>
+                      </div>
+                      {auctionProfile && (
+                        <div className="text-right">
+                          <span className="text-[10px] text-amber-300 block">Evening Peak Auction</span>
+                          <span className="text-sm font-extrabold text-amber-400">
+                            ₹{auctionProfile.eveningPeakBenchmarkInr.toFixed(2)}/u
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Stacked Generation Mix Bar */}
+                    <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-800">
+                      {gridMix.thermalPct > 0 && (
+                        <div className="bg-slate-400 h-full" style={{ width: `${gridMix.thermalPct}%` }} title={`Thermal ${gridMix.thermalPct}%`} />
+                      )}
+                      {gridMix.solarPct > 0 && (
+                        <div className="bg-amber-400 h-full" style={{ width: `${gridMix.solarPct}%` }} title={`Solar ${gridMix.solarPct}%`} />
+                      )}
+                      {gridMix.windPct > 0 && (
+                        <div className="bg-cyan-400 h-full" style={{ width: `${gridMix.windPct}%` }} title={`Wind ${gridMix.windPct}%`} />
+                      )}
+                      {gridMix.hydroNuclearOtherPct > 0 && (
+                        <div className="bg-indigo-400 h-full" style={{ width: `${gridMix.hydroNuclearOtherPct}%` }} title={`Hydro/Nuclear/Central ${gridMix.hydroNuclearOtherPct}%`} />
+                      )}
+                      {gridMix.openAccessExchangePct > 0 && (
+                        <div className="bg-teal-400 h-full" style={{ width: `${gridMix.openAccessExchangePct}%` }} title={`OA/Exchange ${gridMix.openAccessExchangePct}%`} />
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-slate-300">
+                      <span className="flex items-center space-x-1">
+                        <span className="w-2 h-2 rounded-sm bg-slate-400 inline-block" />
+                        <span>Thermal: <strong>{gridMix.thermalPct}%</strong></span>
+                      </span>
+                      <span className="flex items-center space-x-1">
+                        <span className="w-2 h-2 rounded-sm bg-amber-400 inline-block" />
+                        <span>Solar: <strong>{gridMix.solarPct}%</strong></span>
+                      </span>
+                      <span className="flex items-center space-x-1">
+                        <span className="w-2 h-2 rounded-sm bg-cyan-400 inline-block" />
+                        <span>Wind: <strong>{gridMix.windPct}%</strong></span>
+                      </span>
+                      <span className="flex items-center space-x-1">
+                        <span className="w-2 h-2 rounded-sm bg-indigo-400 inline-block" />
+                        <span>Hydro/Nuc: <strong>{gridMix.hydroNuclearOtherPct}%</strong></span>
+                      </span>
+                      <span className="flex items-center space-x-1 col-span-2">
+                        <span className="w-2 h-2 rounded-sm bg-teal-400 inline-block" />
+                        <span>Open Access &amp; Exchange: <strong className="text-teal-300">{gridMix.openAccessExchangePct}%</strong></span>
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1.5 border-t border-slate-800 text-[9.5px] text-slate-400">
+                      <span>{gridMix.sourceLabel}</span>
+                      {setCurrentView && auctionProfile && (
+                        <button
+                          onClick={() => setCurrentView('tenders')}
+                          className="text-teal-400 hover:text-teal-300 font-bold"
+                        >
+                          Auctions →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Action Buttons */}
               <div className="pt-1 space-y-2">
