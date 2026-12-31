@@ -13,6 +13,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { api } from '../services/api';
+import { ALL_STATE_PROFILES } from '../data/shortTermAuctionsData';
 import { LandedCostInputs, LandedCostOutputs, StateRegulatoryProfile } from '../types';
 
 export const EconomicsCalculatorPage: React.FC = () => {
@@ -671,6 +672,76 @@ export const EconomicsCalculatorPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Open Access vs DISCOM vs Short-Term Evening Peak Benchmark */}
+              {(() => {
+                const auctionProfile =
+                  ALL_STATE_PROFILES.find(p => p.state.toLowerCase() === selectedStatePreset.toLowerCase()) ||
+                  ALL_STATE_PROFILES[0];
+                const oaRate = results.totalOpenAccessLandedCostPerKwh;
+                const discomRate = currentLandedTariff;
+                const peakRate = auctionProfile.eveningPeakBenchmarkInr;
+                const maxScale = Math.max(oaRate, discomRate, peakRate, 1);
+                const savingsVsPeak = Math.max(0, peakRate - oaRate);
+                return (
+                  <div className="bg-white rounded-2xl border border-amber-200 p-6 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-navy-900 uppercase tracking-wider">
+                          Market Benchmark: {auctionProfile.state} ({auctionProfile.utilityName})
+                        </h3>
+                        <p className="text-[11px] text-slate-500">
+                          Compares your landed Open Access rate against DISCOM HT tariff and MSTC DEEP Evening Peak auctions.
+                        </p>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                        auctionProfile.dataTag === 'MSTC_OBSERVED'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}>
+                        {auctionProfile.dataTag === 'MSTC_OBSERVED' ? 'MSTC Observed' : 'Indicative Benchmark'}
+                      </span>
+                    </div>
+
+                    <div className="space-y-3 text-xs">
+                      <div>
+                        <div className="flex justify-between font-bold mb-1">
+                          <span className="text-teal-700">Proposed {commercialModel === 'GROUP_CAPTIVE' ? 'Group Captive' : commercialModel === 'IEX_EXCHANGE' ? 'IEX' : 'Open Access'} Landed Cost</span>
+                          <span className="text-teal-700">₹{oaRate.toFixed(2)} / kWh</span>
+                        </div>
+                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                          <div className="bg-teal-600 h-full rounded-full" style={{ width: `${Math.max(8, (oaRate / maxScale) * 100)}%` }}></div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between font-bold mb-1">
+                          <span className="text-slate-600">DISCOM HT Industrial Tariff</span>
+                          <span className="text-slate-800">₹{discomRate.toFixed(2)} / kWh</span>
+                        </div>
+                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                          <div className="bg-slate-500 h-full rounded-full" style={{ width: `${Math.max(8, (discomRate / maxScale) * 100)}%` }}></div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between font-bold mb-1">
+                          <span className="text-amber-700">Short-Term Evening Peak (18:00–22:00 IST)</span>
+                          <span className="text-amber-700">₹{peakRate.toFixed(2)} / kWh</span>
+                        </div>
+                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                          <div className="bg-amber-500 h-full rounded-full" style={{ width: `${Math.max(8, (peakRate / maxScale) * 100)}%` }}></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-amber-50/70 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900">
+                      Locking in a long-term RE / Open Access tariff avoids up to{' '}
+                      <strong>₹{savingsVsPeak.toFixed(2)}/kWh</strong> of evening peak spot exposure in {auctionProfile.state}.
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Sensitivity Analysis Table */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">

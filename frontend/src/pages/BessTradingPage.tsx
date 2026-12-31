@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { api } from "../services/api";
 import iex96BlocksRaw from "../services/iex96BlockData.json";
+import { ALL_STATE_PROFILES } from "../data/shortTermAuctionsData";
 import {
   BessHubBenchmark,
   BessOrderSide,
@@ -395,6 +396,58 @@ export const BessTradingPage: React.FC<BessTradingPageProps> = ({ setCurrentView
               </div>
             </div>
           </div>
+
+          {/* Evening Peak MSTC DEEP Benchmark Callout */}
+          {(() => {
+            const targetState = stateFilter === "ALL" ? "Tamil Nadu" : stateFilter;
+            const profile =
+              ALL_STATE_PROFILES.find(p => p.state.toLowerCase() === targetState.toLowerCase()) ||
+              ALL_STATE_PROFILES[0];
+            const solarChargeRef = 3.5;
+            const peakDischarge = profile.eveningPeakBenchmarkInr;
+            const grossSpread = Math.max(0, peakDischarge - solarChargeRef);
+            return (
+              <div className="bg-gradient-to-r from-amber-500/15 via-slate-800/90 to-teal-500/15 border border-amber-400/30 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <Flame className="w-3.5 h-3.5" />
+                    <span>Why Evening Peak Matters — {profile.state} ({profile.utilityName})</span>
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded border ${
+                      profile.dataTag === "MSTC_OBSERVED"
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                        : "bg-slate-700/80 text-slate-300 border-slate-600"
+                    }`}>
+                      {profile.dataTag === "MSTC_OBSERVED" ? "MSTC Observed" : "Indicative"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
+                    Short-term evening peak (18:00–22:00 IST) clears near{" "}
+                    <strong className="text-amber-300">₹{peakDischarge.toFixed(2)}/kWh</strong> vs.{" "}
+                    <strong className="text-teal-300">~₹{solarChargeRef.toFixed(2)}/kWh</strong> daytime solar charging — creating a{" "}
+                    <strong className="text-emerald-300">+₹{grossSpread.toFixed(2)}/kWh</strong> gross shift opportunity for 2h/4h BESS.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+                  <div className="bg-navy-900/90 border border-amber-400/30 rounded-xl px-3 py-2 text-center">
+                    <span className="text-[9px] uppercase font-bold text-slate-400 block">Evening Peak</span>
+                    <span className="text-sm font-extrabold text-amber-300">₹{peakDischarge.toFixed(2)}/u</span>
+                  </div>
+                  <div className="bg-navy-900/90 border border-emerald-400/30 rounded-xl px-3 py-2 text-center">
+                    <span className="text-[9px] uppercase font-bold text-slate-400 block">Solar → Peak</span>
+                    <span className="text-sm font-extrabold text-emerald-400">+₹{grossSpread.toFixed(2)}/u</span>
+                  </div>
+                  <button
+                    onClick={() => setCurrentView("tenders")}
+                    className="bg-amber-400 hover:bg-amber-300 text-navy-900 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition"
+                  >
+                    <span>36-State Auction Tracker</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Hub Benchmark Ticker */}
           {hubs.length > 0 && (
